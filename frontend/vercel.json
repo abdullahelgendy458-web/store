@@ -2,11 +2,11 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "store-production-a12ad655.up.railway.app*"
+      "destination": "https//:store-production-a12ad655.up.railway.app/api/:path*"
     },
     {
       "source": "/uploads/:path*",
-      "destination": "store-production-a12ad655.up.railway.app"
+      "destination": "https//:store-production-a12ad655.up.railway.app/uploads/:path*"
     },
     {
       "source": "/(.*)",
