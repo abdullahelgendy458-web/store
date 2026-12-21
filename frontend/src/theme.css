@@ -1,0 +1,66 @@
+/* Theme v2: sporty accent color + motion. Loaded after styles.css. */
+:root{--accent:#ffd000;--accent-dark:#b9ad00;--dark:#0b0b0b}
+@keyframes up{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes kb{from{transform:scale(1.1)}to{transform:scale(1)}}
+@keyframes pop{0%{transform:scale(.4)}60%{transform:scale(1.35)}100%{transform:scale(1)}}
+@keyframes sh{to{background-position:-200% 0}}
+@keyframes slideIn{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:none}}
+
+.page-fade{animation:fade .45s both}
+.topbar{background:var(--dark);color:#e8e8e8;text-align:center;font-size:.85rem;padding:.45rem 1rem}.topbar b{color:var(--accent)}
+
+/* header */
+.header{transition:box-shadow .3s}.header.scrolled{box-shadow:0 4px 20px rgba(0,0,0,.08)}
+.logo{display:inline-flex;align-items:center;gap:.25rem}
+.logo::after{content:'';width:.38em;height:.38em;background:var(--accent);border-radius:50%}
+.nav a{position:relative;padding:.2rem 0}
+.nav a::after{content:'';position:absolute;inset-inline:0;bottom:-2px;height:2px;background:var(--accent);transform:scaleX(0);transition:transform .25s}
+.nav a:hover::after{transform:scaleX(1)}
+.cnt{display:inline-grid;place-items:center;min-width:1.4rem;height:1.4rem;padding:0 .3rem;border-radius:99px;background:var(--accent);color:#fff;font-size:.75rem;animation:pop .35s}
+
+/* buttons */
+.btn{transition:background .25s,color .25s,border-color .25s,transform .15s}
+.btn:hover{background:var(--accent);border-color:var(--accent);color:#fff}.btn:active{transform:scale(.98)}
+.btn.ghost:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.wa:hover{background:#1ebe5a;border-color:#1ebe5a}
+.hero .btn.light{background:var(--accent);border-color:var(--accent);color:#fff;padding:1rem 2.8rem;font-weight:800}
+.hero .btn.light:hover{background:#fff;color:var(--ink);border-color:#fff}
+.pill{transition:background .2s,color .2s,border-color .2s}.pill:hover{border-color:var(--ink)}
+
+/* hero */
+.slide.on{animation:kb 9s ease-out both}
+.hero-content>*{animation:up .8s both}.hero-content>*:nth-child(2){animation-delay:.12s}.hero-content>*:nth-child(3){animation-delay:.24s}
+.hero h1{font-weight:800;letter-spacing:-.01em}
+.hero .dots button{transition:background .3s,width .3s}.hero .dots button.on{background:var(--accent);width:40px}
+
+/* perks + section title */
+.perks{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--line);background:#fff}
+.perk{padding:1.1rem 1rem;text-align:center;border-inline-start:1px solid var(--line);display:flex;flex-direction:column}
+.perk:first-child{border-inline-start:0}.perk b{font-weight:800}.perk span{color:var(--muted);font-size:.85rem}
+.sec-title{font-size:1.8rem;font-weight:800;margin-bottom:1.2rem}
+.sec-title::after{content:'';display:block;width:56px;height:4px;background:var(--accent);margin-top:.4rem}
+
+/* cards */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .6s ease,transform .6s ease}.reveal.in{opacity:1;transform:none}
+.card{transition:transform .3s}.card:hover{transform:translateY(-4px)}
+.img-wrap img{transition:transform .6s ease}.card:hover .img-wrap img{transform:scale(1.06)}
+.img-wrap img.alt{position:absolute;inset:0;opacity:0;transition:opacity .4s,transform .6s}.card:hover .img-wrap img.alt{opacity:1}
+.badge{background:var(--accent);color:#fff;letter-spacing:.02em}
+.price .now{color:var(--accent-dark)}
+.rc .im .badge{background:var(--accent);color:#fff}
+.skel{aspect-ratio:3/4;background:linear-gradient(90deg,#eee 25%,#f8f8f8 50%,#eee 75%);background-size:200% 100%;animation:sh 1.2s infinite}
+
+/* product page, cart */
+.main-img img{animation:fade .45s both}
+.thumbs button{transition:border-color .2s,transform .2s}.thumbs button:hover{transform:translateY(-2px)}
+.swatches button{transition:transform .2s,outline-color .2s}.swatches button:hover{transform:scale(1.12)}
+.line{animation:slideIn .35s both}
+.overlay{backdrop-filter:blur(2px)}
+.rc{transition:transform .3s}.rc:hover{transform:translateY(-3px)}
+
+/* footer */
+.footer{background:var(--dark);color:#aaa;border:0;padding:2.5rem 1rem}.foot-logo{font-size:1.6rem;font-weight:800;color:#fff;margin-bottom:.3rem}
+
+@media(max-width:760px){.perks{grid-template-columns:1fr}.perk{border-inline-start:0;border-top:1px solid var(--line);padding:.7rem}.perk:first-child{border-top:0}.topbar{font-size:.75rem}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}

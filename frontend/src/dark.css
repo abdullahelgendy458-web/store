@@ -1,0 +1,37 @@
+/* Dark theme: black background + orange accent. Loaded last.
+   To go back to the light theme, remove the dark.css import from main.jsx. */
+:root{color-scheme:dark;--bg:#0b0b0b;--surface:#151515;--ink:#f4f4f4;--line:#2a2a2a;--muted:#9a9a9a;--dark:#050505}
+body{background:var(--bg);color:var(--ink)}
+button{color:inherit}
+input,select,textarea{background:var(--surface);color:var(--ink);border-color:var(--line)}
+::placeholder{color:#777}
+.muted{color:var(--muted)}.error{color:#ff6b6b}
+.link{color:var(--muted)}.link:hover{color:var(--ink)}
+
+/* header + bars */
+.header{background:rgba(11,11,11,.88);backdrop-filter:blur(10px);border-bottom-color:var(--line)}
+.header.scrolled{box-shadow:0 4px 24px rgba(0,0,0,.6)}
+.topbar{background:var(--accent);color:#111;font-weight:700}.topbar b{color:#111;text-decoration:underline}
+.perks{background:var(--surface)}
+.footer{background:var(--dark);border-top:1px solid var(--line)}
+
+/* buttons, pills, badges (dark text on orange for contrast) */
+.btn{background:var(--accent);border-color:var(--accent);color:#111;font-weight:800}
+.btn:hover{background:#fff;border-color:#fff;color:#111}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{background:var(--ink);border-color:var(--ink);color:#111}
+.pill{background:var(--surface);color:var(--ink);border-color:var(--line)}.pill:hover{border-color:var(--ink)}
+.pill.on{background:var(--accent);border-color:var(--accent);color:#111;font-weight:700}
+.cnt,.badge,.rc .im .badge{color:#111;font-weight:800}
+.price .now{color:var(--accent)}
+
+/* surfaces */
+.drawer{background:var(--surface)}
+.overlay{background:rgba(0,0,0,.65)}
+.qty button:not(.link){background:var(--bg);border-color:var(--line)}
+.car-arrow{background:var(--surface);border-color:var(--line)}
+.img-wrap,.main-img,.rc .im,.thumbs button,.line img{background:var(--surface)}
+.guide th{background:var(--surface)}
+.thumbs button.on{border-color:var(--accent)}
+.swatches button{border-color:#444}.swatches button.on{outline-color:var(--accent)}
+.skel{background:linear-gradient(90deg,#161616 25%,#222 50%,#161616 75%);background-size:200% 100%}
