@@ -1,0 +1,16 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "store-production-a12ad655.up.railway.app*"
+    },
+    {
+      "source": "/uploads/:path*",
+      "destination": "store-production-a12ad655.up.railway.app"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
