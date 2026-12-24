@@ -1,5 +1,5 @@
 /* Theme v2: sporty accent color + motion. Loaded after styles.css. */
-:root{--accent:#ffd000;--accent-dark:#b9ad00;--dark:#0b0b0b}
+:root{--accent:#e11d2e;--accent-dark:#b3141f;--dark:#0b0b0b}
 @keyframes up{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 @keyframes kb{from{transform:scale(1.1)}to{transform:scale(1)}}
@@ -25,7 +25,7 @@
 .btn.ghost:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
 .btn.wa:hover{background:#1ebe5a;border-color:#1ebe5a}
 .hero .btn.light{background:var(--accent);border-color:var(--accent);color:#fff;padding:1rem 2.8rem;font-weight:800}
-.hero .btn.light:hover{background:#fff;color:var(--ink);border-color:#fff}
+.hero .btn.light:hover{background:#fff;color:#111;border-color:#fff}
 .pill{transition:background .2s,color .2s,border-color .2s}.pill:hover{border-color:var(--ink)}
 
 /* hero */
@@ -64,3 +64,11 @@
 
 @media(max-width:760px){.perks{grid-template-columns:1fr}.perk{border-inline-start:0;border-top:1px solid var(--line);padding:.7rem}.perk:first-child{border-top:0}.topbar{font-size:.75rem}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+
+/* logo, shoe dropdown, stock */
+.logo img{height:40px;width:auto}.logo::after{display:none}
+.dd{position:relative}.dd-menu{display:none;position:absolute;top:100%;inset-inline-start:0;min-width:210px;flex-direction:column;background:var(--surface);border:1px solid var(--line);padding:.4rem;z-index:40;animation:fade .2s both}
+.dd:hover .dd-menu,.dd:focus-within .dd-menu{display:flex}.dd-menu a{padding:.55rem .8rem;white-space:nowrap}.dd-menu a::after{display:none}.dd-menu a:hover{background:var(--bg)}
+.oos{position:absolute;inset:auto 0 0 0;z-index:2;background:rgba(0,0,0,.78);color:#fff;text-align:center;padding:.45rem;font-weight:700}
+.low{color:var(--accent);font-weight:700}
+@media(max-width:760px){.dd-menu{display:none!important}.logo img{height:32px}}

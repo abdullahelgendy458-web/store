@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { finalPrice } from '../utils.js';
-import { CATS } from '../categories.js';
+import { CATS, SHOE_SUBS } from '../categories.js';
 const STATUSES = ['قيد المراجعة', 'تم الشحن', 'تم التوصيل'];
 const wa = o => { let p = o.phone.replace(/\D/g, ''); if (p.startsWith('0')) p = '20' + p.slice(1);
   return `https://wa.me/${p}?text=${encodeURIComponent(`مرحباً ${o.firstName}، شكراً لطلبك 🖤 إجمالي الطلب ${o.total} ج.م (شامل الشحن، الدفع عند الاستلام). نؤكد معك عنوان التوصيل: ${o.address}، ${o.city}.`)}`; };
@@ -10,10 +10,10 @@ const toDataUrl = file => new Promise((res, rej) => {
     c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', .85)); };
   img.onerror = () => rej(new Error('الملف ليس صورة صالحة')); img.src = url;
 });
-const BLANK = { title: '', price: '', discount: 0, category: 'حريمي', sizes: 'S,M,L,XL', images: '', colors: '', fabric: '', description: '' };
+const BLANK = { title: '', price: '', discount: 0, category: 'حريمي', family: '', subcategory: '', stock: '', sizes: 'S,M,L,XL', images: '', colors: '', fabric: '', description: '' };
 const toPayload = f => {
   const images = f.images.split('\n').map(s => s.trim()).filter(Boolean);
-  const colors = f.colors.split(',').map(s => { const [name, hex] = s.split(':').map(x => x.trim()); return name ? { name, hex: hex || '#cccccc' } : null; }).filter(Boolean);
+  const colors = f.colors.split('\n').map(line => { const [name, image, hex] = line.split('|').map(x => x.trim()); return name ? { name, image: image || '', hex: hex || '#444444' } : null; }).filter(Boolean);
   return { ...f, price: +f.price, discount: +f.discount || 0, sizes: f.sizes.split(',').map(s => s.trim()).filter(Boolean), images, image: images[0], colors };
 };
 export default function Admin() {
@@ -35,26 +35,29 @@ export default function Admin() {
     await fetch(editId ? `/api/products/${editId}` : '/api/products', { method: editId ? 'PUT' : 'POST', headers: H, body: JSON.stringify(toPayload(form)) });
     setForm(BLANK); setEditId(null); load(); };
   const edit = p => { setEditId(p._id); window.scrollTo({ top: document.getElementById('pform').offsetTop - 80, behavior: 'smooth' });
-    setForm({ title: p.title, price: p.price, discount: p.discount || 0, category: p.category, sizes: p.sizes.join(','), images: (p.images?.length ? p.images : [p.image]).join('\n'),
-      colors: (p.colors || []).map(c => `${c.name}:${c.hex}`).join(', '), fabric: p.fabric || '', description: p.description || '' }); };
+    setForm({ title: p.title, price: p.price, discount: p.discount || 0, category: p.category, family: p.family || '', subcategory: p.subcategory || '', stock: p.stock ?? '', sizes: p.sizes.join(','), images: (p.images?.length ? p.images : [p.image]).join('\n'),
+      colors: (p.colors || []).map(c => [c.name, c.image || '', c.hex || ''].join(' | ')).join('\n'), fabric: p.fabric || '', description: p.description || '' }); };
   const del = async id => { if (confirm('حذف هذا المنتج؟')) { await fetch(`/api/products/${id}`, { method: 'DELETE', headers: H }); load(); } };
   const addBanner = async e => { e.preventDefault(); const form = e.currentTarget; if (!bf.file) return; setBusy(true); setBmsg('');
     try { const data = await toDataUrl(bf.file); const r = await fetch('/api/banners', { method: 'POST', headers: H, body: JSON.stringify({ data, title: bf.title, subtitle: bf.subtitle }) });
       if (!r.ok) throw new Error((await r.json()).error); setBf({ title: '', subtitle: '', file: null }); form.reset(); load(); }
     catch (ex) { setBmsg(ex.message || 'فشل رفع الصورة'); } finally { setBusy(false); } };
   const delBanner = async id => { if (confirm('حذف هذا البانر؟')) { await fetch(`/api/banners/${id}`, { method: 'DELETE', headers: H }); load(); } };
+  const delOrder = async id => { if (confirm('حذف هذا الطلب نهائياً؟ لا يمكن التراجع.')) { await fetch(`/api/orders/${id}`, { method: 'DELETE', headers: H }); load(); } };
   const saveRates = async () => { await fetch('/api/shipping', { method: 'PUT', headers: H, body: JSON.stringify({ rates }) }); setMsg('تم حفظ أسعار الشحن'); setTimeout(() => setMsg(''), 2500); };
   const setFee = (g, v) => setRates(r => r.map(x => x.governorate === g ? { ...x, fee: v } : x));
   const setAll = v => v !== '' && setRates(r => r.map(x => ({ ...x, fee: +v })));
   if (!token) return <main className="page center"><form className="login" onSubmit={login}><h2>لوحة التحكم</h2><input type="password" required placeholder="كلمة المرور" value={pw} onChange={e => setPw(e.target.value)} />{err && <p className="error">{err}</p>}<button className="btn">دخول</button></form></main>;
   return (<main className="page admin">
     <h2>الطلبات ({orders.length})</h2>
+    <p className="muted">عند تغيير حالة الطلب إلى «تم الشحن» بتتخصم الكميات من المخزون، ولو رجّعته «قيد المراجعة» بترجع.</p>
     <div className="orders">{orders.map(o => (<div className="order" key={o._id}>
       <div><b>{o.firstName} {o.lastName}</b> · {o.phone}<div className="muted">{o.address}، {o.city}، {o.governorate} · {new Date(o.createdAt).toLocaleString('ar-EG')}</div>
         <ul>{o.items.map((i, k) => <li key={k}>{i.title}{i.color ? ` - ${i.color}` : ''} ({i.size}) × {i.quantity}</li>)}</ul>
         <div className="muted">الشحن: {o.shipping ?? 0} ج.م</div><b>الإجمالي: {o.total} ج.م</b></div>
       <div className="order-actions"><select value={o.status} onChange={e => status(o._id, e.target.value)}>{STATUSES.map(s => <option key={s}>{s}</option>)}</select>
-        <a className="btn wa" href={wa(o)} target="_blank" rel="noreferrer">واتساب</a></div></div>))}
+        <a className="btn wa" href={wa(o)} target="_blank" rel="noreferrer">واتساب</a>
+        <button className="btn ghost" onClick={() => delOrder(o._id)}>حذف الطلب</button></div></div>))}
       {!orders.length && <p className="muted">لا توجد طلبات بعد.</p>}</div>
     <h2>بانر الصفحة الرئيسية</h2>
     <form className="padd" onSubmit={addBanner}>
@@ -71,15 +74,17 @@ export default function Admin() {
       <input required type="number" min="1" placeholder="السعر الأصلي (ج.م)" value={form.price} onChange={e => setForm({ ...form, price: e.target.value })} />
       <input type="number" min="0" max="90" placeholder="نسبة الخصم % (0 = بدون عرض)" value={form.discount} onChange={e => setForm({ ...form, discount: e.target.value })} />
       <select value={form.category} onChange={e => setForm({ ...form, category: e.target.value })}>{CATS.map(c => <option key={c}>{c}</option>)}</select>
+      {form.category === 'أحذية رياضية' && <select value={form.subcategory} onChange={e => setForm({ ...form, subcategory: e.target.value })}><option value="">نوع الحذاء</option>{SHOE_SUBS.map(x => <option key={x.key} value={x.key}>{x.label}</option>)}</select>}
+      <input type="number" min="0" placeholder="الكمية المتاحة (فاضي = غير محدودة)" value={form.stock} onChange={e => setForm({ ...form, stock: e.target.value })} />
       <input placeholder="المقاسات: S,M,L,XL أو 40,41,42 أو مقاس 5" value={form.sizes} onChange={e => setForm({ ...form, sizes: e.target.value })} />
-      <input placeholder="الألوان: أسود:#111111, بيج:#d9c8b0" value={form.colors} onChange={e => setForm({ ...form, colors: e.target.value })} />
+      <input placeholder="مجموعة الأشكال/الألوان (نفس الاسم للمنتجات المرتبطة)" value={form.family} onChange={e => setForm({ ...form, family: e.target.value })} />
       <input placeholder="الخامة (مثال: بوليستر سريع الجفاف)" value={form.fabric} onChange={e => setForm({ ...form, fabric: e.target.value })} />
       <textarea required rows="3" placeholder="روابط الصور، رابط في كل سطر (الأول هو الصورة الرئيسية)" value={form.images} onChange={e => setForm({ ...form, images: e.target.value })} />
       <textarea rows="3" placeholder="وصف المنتج" value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} />
       <button className="btn">{editId ? 'حفظ التعديل' : 'إضافة'}</button>
       {editId && <button type="button" className="btn ghost" onClick={() => { setEditId(null); setForm(BLANK); }}>إلغاء التعديل</button>}</form>
     <h2>المنتجات ({products.length})</h2>
-    <div className="plist">{products.map(p => <div className="row" key={p._id}><span><img src={p.image} alt="" width="40" /> {p.title} · {p.discount > 0 ? `${finalPrice(p)} ج.م بدل ${p.price} (خصم ${p.discount}%)` : `${p.price} ج.م`} · {p.category}</span>
+    <div className="plist">{products.map(p => <div className="row" key={p._id}><span><img src={p.image} alt="" width="40" /> {p.title} · {p.discount > 0 ? `${finalPrice(p)} ج.م بدل ${p.price} (خصم ${p.discount}%)` : `${p.price} ج.م`} · {p.category}{p.subcategory ? ` (${p.subcategory})` : ''}{p.family ? ` · مجموعة: ${p.family}` : ''} · {p.stock === null ? 'كمية غير محدودة' : p.stock === 0 ? <b className="error">نفد المخزون، يمكنك حذفه</b> : `الكمية: ${p.stock}`}</span>
       <span><button className="link" onClick={() => edit(p)}>تعديل</button> <button className="link" onClick={() => del(p._id)}>حذف</button></span></div>)}</div>
     <h2>أسعار الشحن حسب المحافظة</h2>
     <div className="ship-tools"><input type="number" min="0" placeholder="تطبيق سعر واحد على كل المحافظات" onBlur={e => { setAll(e.target.value); e.target.value = ''; }} /></div>

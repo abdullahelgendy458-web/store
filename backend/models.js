@@ -7,6 +7,9 @@ const Product = sequelize.define('Product', {
   title: { type: T.STRING, allowNull: false },
   price: { type: T.INTEGER, allowNull: false },
   discount: { type: T.INTEGER, defaultValue: 0 }, // percent, 0 = no offer
+  family: T.STRING, // same value = products that are colors/shapes of each other
+  subcategory: T.STRING, // for shoes: ترتان | استارز
+  stock: { type: T.INTEGER, allowNull: true }, // null = unlimited / not tracked
   category: { type: T.ENUM('جديد', 'رجالي', 'حريمي', 'أحذية رياضية', 'معدات', 'عروض'), allowNull: false },
   sizes: { type: T.JSON, defaultValue: ['S', 'M', 'L', 'XL'] },
   colors: { type: T.JSON, defaultValue: [] }, // [{name,hex}]
@@ -18,6 +21,7 @@ const Order = sequelize.define('Order', {
   firstName: T.STRING, lastName: T.STRING, address: T.TEXT, city: T.STRING,
   governorate: T.STRING, postalCode: T.STRING, phone: { type: T.STRING, allowNull: false },
   items: { type: T.JSON, allowNull: false }, // [{productId,title,size,color,quantity,price}]
+  stockDeducted: { type: T.BOOLEAN, defaultValue: false },
   subtotal: T.INTEGER, shipping: { type: T.INTEGER, defaultValue: 0 }, total: T.INTEGER,
   status: { type: T.ENUM(...STATUSES), defaultValue: STATUSES[0] },
 });

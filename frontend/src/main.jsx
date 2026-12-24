@@ -6,4 +6,6 @@ import { CartProvider } from './context/CartContext.jsx';
 import './styles.css';
 import './theme.css';
 import './dark.css';
+import './product.css';
+import './mobile.css';
 createRoot(document.getElementById('root')).render(<BrowserRouter><CartProvider><App /></CartProvider></BrowserRouter>);

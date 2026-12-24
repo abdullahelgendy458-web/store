@@ -7,10 +7,11 @@ export function CartProvider({ children }) {
   const [open, setOpen] = useState(false);
   useEffect(() => localStorage.setItem('cart', JSON.stringify(items)), [items]);
   const same = (i, id, size, color) => i.productId === id && i.size === size && (i.color || '') === (color || '');
-  const add = (p, size, color = '') => {
+  const add = (p, size, color = '', qty = 1) => {
+    const cl = p.colors?.find(x => x.name === color);
     setItems(l => l.find(i => same(i, p._id, size, color))
-      ? l.map(i => same(i, p._id, size, color) ? { ...i, quantity: i.quantity + 1 } : i)
-      : [...l, { productId: p._id, title: p.title, image: p.image, price: finalPrice(p), size, color, quantity: 1 }]);
+      ? l.map(i => same(i, p._id, size, color) ? { ...i, quantity: i.quantity + qty } : i)
+      : [...l, { productId: p._id, title: p.title, image: cl?.image || p.image, price: finalPrice(p), size, color, quantity: qty }]);
     setOpen(true);
   };
   const change = (it, d) => setItems(l => l.map(i => same(i, it.productId, it.size, it.color) ? { ...i, quantity: i.quantity + d } : i).filter(i => i.quantity > 0));

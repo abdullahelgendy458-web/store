@@ -11,18 +11,18 @@ input,select,textarea{background:var(--surface);color:var(--ink);border-color:va
 /* header + bars */
 .header{background:rgba(11,11,11,.88);backdrop-filter:blur(10px);border-bottom-color:var(--line)}
 .header.scrolled{box-shadow:0 4px 24px rgba(0,0,0,.6)}
-.topbar{background:var(--accent);color:#111;font-weight:700}.topbar b{color:#111;text-decoration:underline}
+.topbar{background:var(--accent);color:#fff;font-weight:700}.topbar b{color:#fff;text-decoration:underline}
 .perks{background:var(--surface)}
 .footer{background:var(--dark);border-top:1px solid var(--line)}
 
 /* buttons, pills, badges (dark text on orange for contrast) */
-.btn{background:var(--accent);border-color:var(--accent);color:#111;font-weight:800}
+.btn{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:800}
 .btn:hover{background:#fff;border-color:#fff;color:#111}
-.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.ghost{background:transparent;color:#fff;border-color:#fff}
 .btn.ghost:hover{background:var(--ink);border-color:var(--ink);color:#111}
 .pill{background:var(--surface);color:var(--ink);border-color:var(--line)}.pill:hover{border-color:var(--ink)}
-.pill.on{background:var(--accent);border-color:var(--accent);color:#111;font-weight:700}
-.cnt,.badge,.rc .im .badge{color:#111;font-weight:800}
+.pill.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.cnt,.badge,.rc .im .badge{color:#fff;font-weight:800}
 .price .now{color:var(--accent)}
 
 /* surfaces */

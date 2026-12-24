@@ -8,7 +8,7 @@ import ProductPage from './pages/ProductPage.jsx';
 export default function App() {
   const { pathname } = useLocation();
   return (<>
-    <div className="topbar">شحن لكل المحافظات · <b>الدفع عند الاستلام</b> · خصومات على أحدث المنتجات</div>
+    <div className="topbar">شحن لكل المحافظات · <b>الدفع عند الاستلام</b> <span className="hide-m"> · خصومات على أحدث المنتجات</span></div>
     <Header /><CartDrawer />
     <div key={pathname.split('/')[1]} className="page-fade">
       <Routes><Route path="/" element={<Home />} /><Route path="/product/:id" element={<ProductPage />} /><Route path="/checkout" element={<Checkout />} /><Route path="/admin" element={<Admin />} /></Routes>

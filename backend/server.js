@@ -19,8 +19,13 @@ app.post('/api/admin/login', (req, res) => {
   const t = crypto.randomBytes(24).toString('hex'); tokens.add(t); res.json({ token: t });
 });
 app.get('/api/products', wrap(async (_, res) => res.json(await Product.findAll({ order: [['createdAt', 'DESC']] }))));
-const pick = b => ({ title: b.title, price: b.price, discount: Math.min(90, Math.max(0, +b.discount || 0)), category: b.category, sizes: b.sizes, colors: b.colors || [], images: b.images || [], image: b.image || b.images?.[0], fabric: b.fabric || undefined, description: b.description });
-app.get('/api/products/:id', wrap(async (req, res) => { const p = await Product.findByPk(req.params.id); p ? res.json(p) : res.status(404).json({ error: 'غير موجود' }); }));
+const pick = b => ({ title: b.title, price: b.price, discount: Math.min(90, Math.max(0, +b.discount || 0)), category: b.category, sizes: b.sizes, colors: b.colors || [], images: b.images || [], image: b.image || b.images?.[0], fabric: b.fabric || undefined, description: b.description, subcategory: b.category === 'أحذية رياضية' ? (b.subcategory || null) : null, stock: b.stock === '' || b.stock == null ? null : Math.max(0, parseInt(b.stock, 10) || 0), family: (b.family || '').trim() || null });
+app.get('/api/products/:id', wrap(async (req, res) => {
+  const p = await Product.findByPk(req.params.id); if (!p) return res.status(404).json({ error: 'غير موجود' });
+  const j = p.toJSON();
+  j.variants = p.family ? (await Product.findAll({ where: { family: p.family }, attributes: ['id', 'title', 'image'], order: [['id', 'ASC']] })).map(v => ({ _id: String(v.id), title: v.title, image: v.image })) : [];
+  res.json(j);
+}));
 app.get('/api/products/:id/related', wrap(async (req, res) => {
   const p = await Product.findByPk(req.params.id); if (!p) return res.status(404).json({ error: 'غير موجود' });
   const all = await Product.findAll({ where: { id: { [Op.ne]: p.id } }, order: [['createdAt', 'DESC']] });
@@ -58,11 +63,13 @@ app.delete('/api/products/:id', auth, wrap(async (req, res) => { await Product.d
 app.post('/api/orders', wrap(async (req, res) => {
   const b = req.body;
   if (!b.contact || !b.phone || !b.firstName || !b.address || !b.city || !b.governorate || !b.items?.length) return res.status(400).json({ error: 'بيانات الطلب غير مكتملة' });
-  const items = [];
+  const items = [], need = {};
   for (const i of b.items) {
     const p = await Product.findByPk(i.productId);
     if (!p) return res.status(400).json({ error: 'أحد المنتجات لم يعد متاحًا' });
-    items.push({ productId: String(p.id), title: p.title, size: i.size, color: i.color || '', quantity: Math.max(1, +i.quantity || 1), price: finalPrice(p) });
+    const q = Math.max(1, +i.quantity || 1); need[p.id] = (need[p.id] || 0) + q;
+    if (p.stock !== null && need[p.id] > p.stock) return res.status(400).json({ error: p.stock === 0 ? `المنتج "${p.title}" نفد من المخزون` : `المتاح من "${p.title}" ${p.stock} قطع فقط` });
+    items.push({ productId: String(p.id), title: p.title, size: i.size, color: i.color || '', quantity: q, price: finalPrice(p) });
   }
   const subtotal = items.reduce((s, i) => s + i.price * i.quantity, 0);
   const shipping = (await ShippingRate.findByPk(b.governorate))?.fee ?? 0;
@@ -77,6 +84,16 @@ app.get('/api/orders', auth, wrap(async (_, res) => res.json(await Order.findAll
 app.patch('/api/orders/:id', auth, wrap(async (req, res) => {
   if (!STATUSES.includes(req.body.status)) return res.status(400).json({ error: 'حالة غير صحيحة' });
   const o = await Order.findByPk(req.params.id); if (!o) return res.status(404).json({ error: 'غير موجود' });
-  await o.update({ status: req.body.status }); res.json(o);
+  // Stock is deducted when the order leaves "قيد المراجعة" (shipped/delivered) and restored if it goes back.
+  const shipped = req.body.status !== STATUSES[0];
+  if (shipped !== !!o.stockDeducted) {
+    for (const i of o.items) {
+      const p = await Product.findByPk(i.productId);
+      if (p && p.stock !== null) await p.update({ stock: Math.max(0, p.stock + (shipped ? -i.quantity : i.quantity)) });
+    }
+  }
+  await o.update({ status: req.body.status, stockDeducted: shipped });
+  res.json(o);
 }));
+app.delete('/api/orders/:id', auth, wrap(async (req, res) => { await Order.destroy({ where: { id: req.params.id } }); res.json({ ok: true }); }));
 initDb().then(ensureShipping).then(() => app.listen(process.env.PORT || 5000, () => console.log('API running'))).catch(e => { console.error('DB error:', e.message); process.exit(1); });

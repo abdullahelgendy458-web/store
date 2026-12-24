@@ -1,0 +1,31 @@
+/* Product page (layout inspired by sports-store pages): thumbs strip, image variants, qty stepper, CTA row */
+.gallery{display:flex;gap:.8rem;align-items:flex-start}
+.thumbs{flex-direction:column;margin:0;width:72px;flex:none;max-height:640px;overflow-x:visible;overflow-y:auto;scrollbar-width:none}
+.thumbs::-webkit-scrollbar{display:none}
+.thumbs button{border-radius:8px;overflow:hidden}.thumbs button.on{border-color:var(--accent)}
+.main-img{flex:1;border-radius:12px;overflow:hidden}
+.fav-share{position:absolute;top:.8rem;right:.8rem;z-index:3;display:flex;flex-direction:column;gap:.6rem}
+.fav-share button{width:42px;height:42px;border-radius:50%;border:0;display:grid;place-items:center;background:rgba(0,0,0,.55);color:#fff;transition:transform .2s,color .2s}
+.fav-share button:hover{transform:scale(1.1)}.fav-share button.on{color:var(--accent)}
+.note{position:absolute;top:.8rem;right:4rem;z-index:3;background:rgba(0,0,0,.75);color:#fff;font-size:.85rem;padding:.35rem .8rem;border-radius:99px;animation:fade .2s both}
+.info h1{font-weight:700;font-size:1.7rem}
+.chip{align-self:flex-start;background:var(--accent);color:#fff;font-weight:700;font-size:.8rem;padding:.15rem .8rem;border-radius:99px}
+.price-row{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}.price-row .now{font-size:1.4rem;font-weight:800;color:var(--accent)}
+.price-row .old{color:var(--muted)}.price-row .save{background:var(--accent);color:#fff;font-weight:800;font-size:.8rem;padding:.15rem .7rem;border-radius:99px}
+.lbl{display:block;margin-bottom:.5rem;font-weight:600;color:var(--muted)}
+.variants{display:flex;gap:.6rem;flex-wrap:wrap}
+.variants button,.variants a{display:block;width:64px;height:64px;padding:3px;border:2px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden;transition:border-color .2s,transform .2s}
+.variants button:hover,.variants a:hover{transform:translateY(-2px)}.variants button.on,.variants a.on{border-color:var(--accent)}
+.variants img{width:100%;height:100%;object-fit:cover;border-radius:8px;display:block}.variants .tile{display:block;width:100%;height:100%;border-radius:8px}
+.sizes-lg .pill{min-width:58px;height:46px;padding:0 1rem;border-radius:99px;font-size:1rem}
+.low{display:flex;align-items:center;gap:.5rem;color:#ff6b6b;font-weight:600}
+.bang{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#ff6b6b;color:#111;font-size:.75rem;font-weight:800}
+.qty-box{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.qty-box button{width:46px;height:46px;border:0;background:none;font-size:1.3rem}.qty-box button:disabled{opacity:.35;cursor:not-allowed}
+.qty-box span{min-width:2.4rem;text-align:center;font-weight:700}
+.cta{display:flex;gap:.8rem}.cta .btn{flex:1;border-radius:99px;padding:1rem}
+@media(max-width:760px){.gallery{flex-direction:column-reverse}.thumbs{flex-direction:row;width:auto;max-height:none;overflow-x:auto;overflow-y:visible}.main-img{width:100%}.thumbs button{width:64px;height:80px}}
+
+.share-pop{position:absolute;top:.8rem;right:4rem;z-index:4;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.4rem;display:flex;flex-direction:column;min-width:160px;animation:fade .15s both}
+.share-pop a,.share-pop button{padding:.6rem .9rem;text-align:start;background:none;border:0;border-radius:8px;color:var(--ink);font-size:.95rem}
+.share-pop a:hover,.share-pop button:hover{background:var(--bg)}
