@@ -17,7 +17,7 @@ export default function Home() {
   const active = [sub && { k: 'sub', label: subLabel, clear: () => setSub('') }, q && { k: 'q', label: `بحث: ${q}`, clear: () => edit(n => n.delete('q')) }].filter(Boolean);
   return (<main>
     <HeroBanner />
-    <div className="perks"><div className="perk"><b>شحن لكل المحافظات</b><span>توصيل لباب البيت</span></div><div className="perk"><b>الدفع عند الاستلام</b><span>ادفع بعد ما تستلم</span></div><div className="perk"><b>خامات رياضية عالية الجودة</b><span>للأداء والراحة</span></div></div>
+    <div className="perks"><div className="perk"><b>توصيل لكل المحافظات</b></div><div className="perk"><b>سعر الجمله</b></div><div className="perk"><b>اعلي جودة</b></div></div>
     <section id="shop" className="shop">
       <h2 className="sec-title">تسوق المنتجات</h2>
       <div className="filters">
