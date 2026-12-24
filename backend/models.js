@@ -10,7 +10,7 @@ const Product = sequelize.define('Product', {
   family: T.STRING, // same value = products that are colors/shapes of each other
   subcategory: T.STRING, // for shoes: ترتان | استارز
   stock: { type: T.INTEGER, allowNull: true }, // null = unlimited / not tracked
-  category: { type: T.ENUM('جديد', 'رجالي', 'حريمي', 'أحذية رياضية', 'معدات', 'عروض'), allowNull: false },
+  category: { type: T.ENUM('جديد', 'رجالي', 'حريمي', 'أحذية رياضية', 'أدوات رياضية', 'عروض', 'معدات'), allowNull: false },
   sizes: { type: T.JSON, defaultValue: ['S', 'M', 'L', 'XL'] },
   colors: { type: T.JSON, defaultValue: [] }, // [{name,hex}]
   images: { type: T.JSON, defaultValue: [] }, // extra gallery URLs

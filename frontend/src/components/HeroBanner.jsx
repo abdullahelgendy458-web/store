@@ -6,7 +6,7 @@ export default function HeroBanner() {
   const n = banners?.length || 0;
   useEffect(() => { if (n < 2) return; const t = setInterval(() => setI(x => (x + 1) % n), 5000); return () => clearInterval(t); }, [n]);
   if (!banners) return <section className="hero hero-blank" />;
-  if (!n) return (<section className="hero"><div className="hero-content"><h1>ابدأ تحدّيك</h1><p>ملابس وأحذية ومعدات رياضية لأداء أقوى.</p><a href="#shop" className="btn light">تسوق الآن</a></div></section>);
+  if (!n) return (<section className="hero"><div className="hero-content"><h1>ابدأ تحدّيك</h1><p>ملابس وأحذية وأدوات رياضية لأداء أقوى.</p><a href="#shop" className="btn light">تسوق الآن</a></div></section>);
   const b = banners[i % n];
   return (<section className="hero slider">
     {banners.map((x, k) => <div key={x._id} className={`slide ${k === i ? 'on' : ''}`} style={{ backgroundImage: `${SHADE}, url(${x.image})` }} />)}

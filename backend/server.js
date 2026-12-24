@@ -96,4 +96,4 @@ app.patch('/api/orders/:id', auth, wrap(async (req, res) => {
   res.json(o);
 }));
 app.delete('/api/orders/:id', auth, wrap(async (req, res) => { await Order.destroy({ where: { id: req.params.id } }); res.json({ ok: true }); }));
-initDb().then(ensureShipping).then(() => app.listen(process.env.PORT || 5000, () => console.log('API running'))).catch(e => { console.error('DB error:', e.message); process.exit(1); });
+initDb().then(ensureShipping).then(() => Product.update({ category: 'أدوات رياضية' }, { where: { category: 'معدات' } })).then(() => app.listen(process.env.PORT || 5000, () => console.log('API running'))).catch(e => { console.error('DB error:', e.message); process.exit(1); });
