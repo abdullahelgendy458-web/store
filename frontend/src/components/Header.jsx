@@ -9,7 +9,7 @@ export default function Header() {
   useEffect(() => { if (searchOpen) inputRef.current?.focus(); }, [searchOpen]);
   return (<header className={`header ${scrolled ? 'scrolled' : ''}`}>
     <button className="menu-btn" onClick={() => setMenuOpen(o => !o)} aria-label="الأقسام" aria-expanded={menuOpen}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg><span>الأقسام</span></button>
-    <Link to="/" className="logo"><img src="/logo.png" alt="" />حركة</Link>
+    <Link to="/" className="logo"><img src="/logo.png" alt="" />القطري للرياضه</Link>
     <nav className={`nav ${menuOpen ? 'open' : ''}`} onClick={e => { if (e.target.closest('a')) setMenuOpen(false); }}>{CATS.map(c => c === 'أحذية رياضية'
       ? <div className="dd" key={c}><Link to={`/?cat=${encodeURIComponent(c)}#shop`}>{c}</Link>
           <div className="dd-menu">{SHOE_SUBS.map(s => <Link key={s.key} to={`/?cat=${encodeURIComponent(c)}&sub=${encodeURIComponent(s.key)}#shop`}>{s.label}</Link>)}</div></div>
