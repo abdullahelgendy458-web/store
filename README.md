@@ -3,3 +3,6 @@
     npm run seed && npm start
     cd ../frontend && npm install && npm run dev        # http://localhost:5173
 Admin: /admin (password = ADMIN_PASSWORD in backend/.env)
+git add .
+git commit -m "new updates"
+git push
