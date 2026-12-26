@@ -3,13 +3,14 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
 const waLink = (phone, text) => {
   let p = String(phone).replace(/\D/g, '');
   if (p.startsWith('0020')) p = p.slice(2); else if (p.startsWith('0')) p = '20' + p.slice(1);
-  return `https://wa.me/${p}?text=${encodeURIComponent(text)}`;
+  return `https://wa.me{p}?text=${encodeURIComponent(text)}`;
 };
 
 const waMessage = o => `مرحباً ${o.firstName}، شكراً لطلبك من متجرنا 🖤\nإجمالي الطلب: ${o.total} ج.م (الدفع عند الاستلام).\nنؤكد معك عنوان التوصيل: ${o.address}، ${o.city}، ${o.governorate}.`;
 
 async function sendViaBrevo({ to, subject, html }) {
-  const res = await fetch('https://brevo.com', {
+  const endpoint = 'https://api.brevo.com' + '/v3/smtp/email';
+  const res = await fetch(endpoint, {
     method: 'POST',
     headers: {
       'accept': 'application/json',
