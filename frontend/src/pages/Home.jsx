@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import Reveal from '../components/Reveal.jsx';
 import HeroBanner from '../components/HeroBanner.jsx';
+import WhatsAppIcon from '../components/WhatsAppIcon.jsx';
+import { WHATSAPP_DISPLAY, waLink } from '../config.js';
 import ProductCard from '../components/ProductCard.jsx';
 import { CATS, SHOE_SUBS } from '../categories.js';
 export default function Home() {
@@ -17,7 +19,7 @@ export default function Home() {
   const active = [sub && { k: 'sub', label: subLabel, clear: () => setSub('') }, q && { k: 'q', label: `بحث: ${q}`, clear: () => edit(n => n.delete('q')) }].filter(Boolean);
   return (<main>
     <HeroBanner />
-    <div className="perks"><div className="perk"><b>توصيل لكل المحافظات</b></div><div className="perk"><b>سعر الجمله</b></div><div className="perk"><b>اعلي جودة</b></div></div>
+    <div className="perks"><div className="perk"><b>شحن لكل المحافظات</b></div><div className="perk"><b>سعر الجمله</b></div><div className="perk"><b>اعلي جوده</b></div><a className="perk wa" href={waLink()} target="_blank" rel="noopener noreferrer" aria-label="تواصل معنا عبر واتساب"><WhatsAppIcon size={28} /><div><b>تواصل هنا</b><span className="wa-num">{WHATSAPP_DISPLAY}</span></div></a></div>
     <section id="shop" className="shop">
       <h2 className="sec-title">تسوق المنتجات</h2>
       <div className="filters">

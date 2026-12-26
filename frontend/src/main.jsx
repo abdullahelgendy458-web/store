@@ -8,4 +8,5 @@ import './theme.css';
 import './dark.css';
 import './product.css';
 import './mobile.css';
+import './whatsapp.css';
 createRoot(document.getElementById('root')).render(<BrowserRouter><CartProvider><App /></CartProvider></BrowserRouter>);
