@@ -10,9 +10,9 @@ const toDataUrl = file => new Promise((res, rej) => {
     c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', .85)); };
   img.onerror = () => rej(new Error('الملف ليس صورة صالحة')); img.src = url;
 });
-const BLANK = { title: '', price: '', discount: 0, category: 'حريمي', family: '', subcategory: '', stock: '', sizes: 'S,M,L,XL', images: '', colors: '', fabric: '', description: '' };
+const BLANK = { title: '', price: '', discount: 0, category: 'حريمي', family: '', video: '', subcategory: '', stock: '', sizes: 'S,M,L,XL', images: [], colors: '', fabric: '', description: '' };
 const toPayload = f => {
-  const images = f.images.split('\n').map(s => s.trim()).filter(Boolean);
+  const images = f.images;
   const colors = f.colors.split('\n').map(line => { const [name, image, hex] = line.split('|').map(x => x.trim()); return name ? { name, image: image || '', hex: hex || '#444444' } : null; }).filter(Boolean);
   return { ...f, price: +f.price, discount: +f.discount || 0, sizes: f.sizes.split(',').map(s => s.trim()).filter(Boolean), images, image: images[0], colors };
 };
@@ -20,7 +20,7 @@ export default function Admin() {
   const [token, setToken] = useState(sessionStorage.getItem('adm') || ''); const [pw, setPw] = useState(''); const [err, setErr] = useState('');
   const [orders, setOrders] = useState([]); const [products, setProducts] = useState([]); const [rates, setRates] = useState([]);
   const [banners, setBanners] = useState([]); const [bf, setBf] = useState({ title: '', subtitle: '', file: null }); const [bmsg, setBmsg] = useState(''); const [busy, setBusy] = useState(false);
-  const [form, setForm] = useState(BLANK); const [editId, setEditId] = useState(null); const [msg, setMsg] = useState('');
+  const [form, setForm] = useState(BLANK); const [pmsg, setPmsg] = useState(''); const [upBusy, setUpBusy] = useState(false); const [vBusy, setVBusy] = useState(false); const [editId, setEditId] = useState(null); const [msg, setMsg] = useState('');
   const H = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
   const load = useCallback(async () => {
     const [o, p, s, bn] = await Promise.all([fetch('/api/orders', { headers: H }), fetch('/api/products'), fetch('/api/shipping'), fetch('/api/banners')]);
@@ -31,11 +31,26 @@ export default function Admin() {
   const login = async e => { e.preventDefault(); const r = await fetch('/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: pw }) }); const d = await r.json();
     if (!r.ok) return setErr(d.error); sessionStorage.setItem('adm', d.token); setToken(d.token); setErr(''); };
   const status = async (id, s) => { await fetch(`/api/orders/${id}`, { method: 'PATCH', headers: H, body: JSON.stringify({ status: s }) }); load(); };
+  const uploadImgs = async e => {
+    const files = [...e.target.files]; e.target.value = ''; if (!files.length) return; setUpBusy(true); setPmsg('');
+    try { for (const file of files) { const data = await toDataUrl(file); const r = await fetch('/api/uploads', { method: 'POST', headers: H, body: JSON.stringify({ data }) }); const d = await r.json(); if (!r.ok) throw new Error(d.error); setForm(f => ({ ...f, images: [...f.images, d.url] })); } }
+    catch (ex) { setPmsg(ex.message || 'فشل رفع الصورة'); } finally { setUpBusy(false); }
+  };
+  const uploadVideo = async e => {
+    const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+    if (file.size > 250 * 1024 * 1024) { setPmsg('حجم الفيديو أكبر من 250 ميجا'); return; }
+    setVBusy(true); setPmsg('');
+    try { const r = await fetch('/api/upload-video', { method: 'POST', headers: { 'Content-Type': file.type, Authorization: `Bearer ${token}` }, body: file }); const d = await r.json(); if (!r.ok) throw new Error(d.error); setForm(f => ({ ...f, video: d.url })); }
+    catch (ex) { setPmsg(ex.message || 'فشل رفع الفيديو'); } finally { setVBusy(false); }
+  };
+  const rmImg = i => setForm(f => ({ ...f, images: f.images.filter((_, k) => k !== i) }));
+  const mainImg = i => setForm(f => ({ ...f, images: [f.images[i], ...f.images.filter((_, k) => k !== i)] }));
   const saveP = async e => { e.preventDefault();
+    if (!form.images.length) { setPmsg('ارفع صورة واحدة على الأقل للمنتج'); return; } setPmsg('');
     await fetch(editId ? `/api/products/${editId}` : '/api/products', { method: editId ? 'PUT' : 'POST', headers: H, body: JSON.stringify(toPayload(form)) });
     setForm(BLANK); setEditId(null); load(); };
   const edit = p => { setEditId(p._id); window.scrollTo({ top: document.getElementById('pform').offsetTop - 80, behavior: 'smooth' });
-    setForm({ title: p.title, price: p.price, discount: p.discount || 0, category: p.category, family: p.family || '', subcategory: p.subcategory || '', stock: p.stock ?? '', sizes: p.sizes.join(','), images: (p.images?.length ? p.images : [p.image]).join('\n'),
+    setForm({ title: p.title, price: p.price, discount: p.discount || 0, category: p.category, video: p.video || '', family: p.family || '', subcategory: p.subcategory || '', stock: p.stock ?? '', sizes: p.sizes.join(','), images: (p.images?.length ? p.images : [p.image]).filter(Boolean),
       colors: (p.colors || []).map(c => [c.name, c.image || '', c.hex || ''].join(' | ')).join('\n'), fabric: p.fabric || '', description: p.description || '' }); };
   const del = async id => { if (confirm('حذف هذا المنتج؟')) { await fetch(`/api/products/${id}`, { method: 'DELETE', headers: H }); load(); } };
   const addBanner = async e => { e.preventDefault(); const form = e.currentTarget; if (!bf.file) return; setBusy(true); setBmsg('');
@@ -79,7 +94,14 @@ export default function Admin() {
       <input placeholder="المقاسات: S,M,L,XL أو 40,41,42 أو مقاس 5" value={form.sizes} onChange={e => setForm({ ...form, sizes: e.target.value })} />
       <input placeholder="مجموعة الأشكال/الألوان (نفس الاسم للمنتجات المرتبطة)" value={form.family} onChange={e => setForm({ ...form, family: e.target.value })} />
       <input placeholder="الخامة (مثال: بوليستر سريع الجفاف)" value={form.fabric} onChange={e => setForm({ ...form, fabric: e.target.value })} />
-      <textarea required rows="3" placeholder="روابط الصور، رابط في كل سطر (الأول هو الصورة الرئيسية)" value={form.images} onChange={e => setForm({ ...form, images: e.target.value })} />
+      <div className="uploader">
+        <label className="up-btn">{upBusy ? 'جارٍ الرفع…' : 'رفع صور المنتج من جهازك'}<input type="file" accept="image/png,image/jpeg,image/webp" multiple hidden onChange={uploadImgs} disabled={upBusy} /></label>
+        <div className="up-list">{form.images.map((src, i) => <div className={`up-item ${i === 0 ? 'main' : ''}`} key={src + i}><img src={src} alt="" />
+          {i === 0 ? <span className="tag">رئيسية</span> : <button type="button" className="mk" onClick={() => mainImg(i)}>اجعلها رئيسية</button>}
+          <button type="button" className="rm" onClick={() => rmImg(i)} aria-label="حذف الصورة">✕</button></div>)}</div>
+        <div className="up-video"><label className="up-btn">{vBusy ? 'جارٍ رفع الفيديو…' : 'رفع فيديو للمنتج (MP4 أو WEBM، حتى 250 ميجا)'}<input type="file" accept="video/mp4,video/webm" hidden onChange={uploadVideo} disabled={vBusy} /></label>
+          {form.video && <div className="up-vprev"><video src={form.video} controls preload="metadata" /><button type="button" className="link" onClick={() => setForm(f => ({ ...f, video: '' }))}>حذف الفيديو</button></div>}</div>
+        {pmsg && <p className="error">{pmsg}</p>}</div>
       <textarea rows="3" placeholder="وصف المنتج" value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} />
       <button className="btn">{editId ? 'حفظ التعديل' : 'إضافة'}</button>
       {editId && <button type="button" className="btn ghost" onClick={() => { setEditId(null); setForm(BLANK); }}>إلغاء التعديل</button>}</form>

@@ -32,8 +32,7 @@ export default function Checkout() {
       <div className="cols2"><input required placeholder="الاسم الأول" value={f.firstName} onChange={e => set('firstName', e.target.value)} /><input required placeholder="اسم العائلة" value={f.lastName} onChange={e => set('lastName', e.target.value)} /></div>
       <input required placeholder="العنوان" value={f.address} onChange={e => set('address', e.target.value)} />
       <div className="cols3"><input required placeholder="المدينة" value={f.city} onChange={e => set('city', e.target.value)} />
-        <select required value={f.governorate} onChange={e => set('governorate', e.target.value)}><option value="">المحافظة</option>{GOVS.map(g => <option key={g}>{g}</option>)}</select>
-        </div>
+        <select required value={f.governorate} onChange={e => set('governorate', e.target.value)}><option value="">المحافظة</option>{GOVS.map(g => <option key={g}>{g}</option>)}</select></div>
       <input required type="tel" placeholder="الهاتف" value={f.phone} onChange={e => set('phone', e.target.value)} />
       <label className="check"><input type="checkbox" checked={save} onChange={e => setSave(e.target.checked)} /> احفظ هذه المعلومات لمرة قادمة</label>
       {err && <p className="error">{err}</p>}

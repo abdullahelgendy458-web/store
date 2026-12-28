@@ -7,6 +7,7 @@ const Product = sequelize.define('Product', {
   title: { type: T.STRING, allowNull: false },
   price: { type: T.INTEGER, allowNull: false },
   discount: { type: T.INTEGER, defaultValue: 0 }, // percent, 0 = no offer
+  video: T.TEXT, // uploaded product video (/uploads/xxx.mp4)
   family: T.STRING, // same value = products that are colors/shapes of each other
   subcategory: T.STRING, // for shoes: ترتان | استارز
   stock: { type: T.INTEGER, allowNull: true }, // null = unlimited / not tracked

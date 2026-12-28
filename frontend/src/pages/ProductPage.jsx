@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useCart } from '../context/CartContext.jsx';
 import { SHOE_SUBS } from '../categories.js';
 import { finalPrice } from '../utils.js';
+import HeartButton from '../components/HeartButton.jsx';
 import Related from '../components/Related.jsx';
 const SHOE_GUIDE = [['40', 25], ['41', 25.7], ['42', 26.5], ['43', 27.2], ['44', 28], ['45', 28.7]];
 export default function ProductPage() {
@@ -37,7 +38,7 @@ export default function ProductPage() {
     <div className="gallery">
       {imgs.length > 1 && <div className="thumbs">{imgs.map((src, i) => <button key={i} className={i === img ? 'on' : ''} onClick={() => setImg(i)} aria-label={`صورة ${i + 1}`}><img src={src} alt="" /></button>)}</div>}
       <div className="main-img">
-        <div className="fav-share">
+        <div className="fav-share"><HeartButton id={p._id} />
           <button onClick={e => { e.stopPropagation(); setShareOpen(o => !o); }} aria-label="مشاركة رابط الصفحة"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="M8.600 10.600l6.800-4M8.600 13.400l6.800 4" /></svg></button>
         </div>
         {shareOpen && <div className="share-pop" onClick={e => e.stopPropagation()}>
@@ -66,7 +67,8 @@ export default function ProductPage() {
       <div><b className="lbl">الكمية</b>
         <div className="qty-box"><button onClick={() => setQty(q => Math.max(1, q - 1))} disabled={qty <= 1} aria-label="إنقاص">−</button><span>{qty}</span><button onClick={() => setQty(q => Math.min(maxQty, q + 1))} disabled={qty >= maxQty || out} aria-label="زيادة">+</button></div></div>
       <div className="cta"><button className="btn" disabled={out} onClick={buyNow}>شراء الآن</button><button className="btn ghost" disabled={out} onClick={() => add(p, size, '', qty)}>إضافة إلى السلة</button></div>
-      <section><h3>تفاصيل المنتج</h3><p>{p.description || 'لا يوجد وصف.'}</p><p><b>الخامة:</b> {p.fabric}</p></section>
+      <section><h3>تفاصيل المنتج</h3><p>{p.description || 'لا يوجد وصف.'}</p><p><b>الخامة:</b> {p.fabric}</p>
+        {p.video && <video className="pvideo" src={p.video} controls playsInline preload="metadata" poster={imgs[0]} />}</section>
       {isShoe && <section><h3>دليل المقاسات</h3>
         <table className="guide"><thead><tr><th>المقاس (EU)</th>{SHOE_GUIDE.map(r => <th key={r[0]}>{r[0]}</th>)}</tr></thead>
           <tbody><tr><td>طول القدم (سم)</td>{SHOE_GUIDE.map(r => <td key={r[0]}>{r[1]}</td>)}</tr></tbody></table></section>}
